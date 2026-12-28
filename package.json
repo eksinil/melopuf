@@ -1,0 +1,23 @@
+{
+  "name": "melopuf",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MeloPuf - Mobile-first Suika-inspired cute fruit merge puzzle game (Android, iOS & PWA)",
+  "scripts": {
+    "build:web": "node scripts/sync-www.js",
+    "cap:assets": "npx @capacitor/assets generate --iconBackgroundColor '#FFE8D2' --splashBackgroundColor '#FFF3E6'",
+    "cap:sync": "npm run build:web && npx cap sync"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/haptics": "^7.0.0",
+    "@capacitor/ios": "^7.0.0",
+    "@capacitor/splash-screen": "^7.0.0",
+    "@capacitor/status-bar": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^7.0.0"
+  }
+}

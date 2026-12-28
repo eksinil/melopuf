@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="tr" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#FF9466">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="MeloPuf">
+  <title>MeloPuf — Tatlı Meyve Birleştirme</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="theme-bahce">
+  <!-- Decorative floating ambient bokeh -->
+  <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-3" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top HUD -->
+    <header class="hud">
+      <div class="hud-left">
+        <div class="score-pill">
+          <span class="score-label" id="scoreLabel">SKOR</span>
+          <span class="score-value" id="scoreValue">0</span>
+        </div>
+        <div class="best-pill" id="bestPill">
+          <span class="best-label" id="bestLabel">REKOR</span>
+          <span class="best-value" id="bestValue">0</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="next-box" data-i18n-title="next" title="SIRADAKİ">
+          <span class="next-label" data-i18n="next">SIRADAKİ</span>
+          <canvas id="nextCanvas" width="44" height="44"></canvas>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button class="icon-btn accent-btn" id="btnCustomize" data-i18n-title="btnCustomizeTitle" title="Meyveler &amp; Suratlar" aria-label="Meyveler ve Suratlar">
+          <span class="btn-emoji">🎨</span>
+        </button>
+        <button class="icon-btn" id="btnMode" data-i18n-title="btnModeTitle" title="Oyun Modları &amp; 2 Kişilik Düello" aria-label="Oyun Modları">
+          <span class="btn-emoji">👥</span>
+        </button>
+        <button class="icon-btn lang-btn" id="btnLang" data-i18n-title="btnLangTitle" title="Dil Seçimi" aria-label="Dil Seçimi">
+          <span class="btn-emoji">🌐</span>
+          <span class="lang-mini-tag" id="langMiniTag">TR</span>
+        </button>
+        <button class="icon-btn" id="btnSound" data-i18n-title="btnSoundTitle" title="Sesi Aç/Kapat" aria-label="Ses">
+          <span class="btn-emoji" id="soundIcon">🔊</span>
+        </button>
+        <button class="icon-btn" id="btnRestart" data-i18n-title="btnRestartTitle" title="Yeniden Başlat" aria-label="Yeniden Başlat">
+          <span class="btn-emoji">↺</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Duel Turn / Mode Status Bar (shown during 2P Duel) -->
+    <div class="mode-strip hidden" id="modeStrip">
+      <span class="mode-strip-badge" id="modeStripLeft">Oyuncu 1</span>
+      <span class="mode-strip-target" id="modeStripRight">—</span>
+    </div>
+
+    <!-- Main Playable Stage -->
+    <main class="stage-wrap">
+      <div class="toast-banner" id="toastBanner" aria-live="polite"></div>
+      <canvas id="gameCanvas" width="416" height="584"></canvas>
+
+      <!-- First-run subtle touch hint -->
+      <div class="touch-hint" id="touchHint">
+        <span data-i18n="touchHint">👆 Parmağınla sürükle, bırakınca düşsün!</span>
+      </div>
+    </main>
+
+    <!-- Bottom Controls & Evolution Bar -->
+    <footer class="bottom-dock">
+      <div class="tools-row">
+        <button class="tool-pill" id="btnSwap" data-i18n-title="swapTitle" title="Mevcut meyveyi sıradakiyle değiştir (Kısayol: S)">
+          <span class="tool-icon">🔁</span>
+          <span class="tool-text" data-i18n="swap">Takas</span>
+          <span class="tool-badge" id="swapCount">2</span>
+        </button>
+        <button class="tool-pill" id="btnShake" data-i18n-title="shakeTitle" title="Kavanozu hafifçe salla (Kısayol: X)">
+          <span class="tool-icon">🫨</span>
+          <span class="tool-text" data-i18n="shake">Salla</span>
+          <span class="tool-badge" id="shakeCount">1</span>
+        </button>
+        <div class="pure-pill hidden" id="pureBadge">
+          <span data-i18n="pureModeBadge">🛡️ Saf Suika Modu</span>
+        </div>
+        <button class="tool-pill customize-pill" id="btnOpenPickerQuick">
+          <span class="tool-icon">🍓</span>
+          <span class="tool-text" data-i18n="pickFruits">Meyve Seç</span>
+        </button>
+      </div>
+
+      <!-- 11-Tier Live Evolution Chain -->
+      <div class="evo-strip" id="evoStrip" data-i18n-title="evoTitle" title="Evrim Zinciri — Küçükten Büyüğe"></div>
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       MODAL 1: MEYVELER & SURATLAR (Customization Sheet)
+       ========================================================= -->
+  <div class="modal-backdrop hidden" id="customizeModal" role="dialog" aria-modal="true" aria-labelledby="customizeTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h2 id="customizeTitle" data-i18n="customizeTitle">Meyveler &amp; Suratlar</h2>
+          <p class="modal-sub" data-i18n="customizeSub">Paket seç, surat stilini değiştir veya kendi 11'lini kur!</p>
+        </div>
+        <button class="close-btn" data-close="customizeModal" data-i18n-title="close" aria-label="Kapat">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Section 1: Packs -->
+        <section class="sheet-section">
+          <h3 class="section-title" data-i18n="secPack">1. Hazır Paket veya Özel Seçim</h3>
+          <div class="pack-grid" id="packGrid"></div>
+        </section>
+
+        <!-- Section 2: Face Styles -->
+        <section class="sheet-section">
+          <h3 class="section-title" data-i18n="secFace">2. Surat Stili</h3>
+          <div class="face-grid" id="faceGrid"></div>
+        </section>
+
+        <!-- Section 3: Custom 11-Slot Lineup Editor -->
+        <section class="sheet-section">
+          <div class="section-head-row">
+            <h3 class="section-title" data-i18n="secLineup">3. Meyve Dizilimini Özelleştir</h3>
+            <div class="mini-actions">
+              <button class="mini-btn" id="btnRandomizeMix" data-i18n="randomize" data-i18n-title="randomizeTitle">🎲 Karıştır</button>
+              <button class="mini-btn" id="btnResetMix" data-i18n="resetMix" data-i18n-title="resetMixTitle">↺ Sıfırla</button>
+            </div>
+          </div>
+          <p class="hint-text" data-i18n="lineupHint">Değiştirmek istediğin sıraya dokun (1: En küçük → 11: Dev), ardından alttan meyve seç!</p>
+
+          <div class="slot-strip" id="slotStrip"></div>
+
+          <div class="pool-panel" id="poolPanel">
+            <div class="pool-head">
+              <span id="editingSlotLabel">Seçili Sıra: <strong>#1</strong></span>
+              <div class="filter-pills" id="poolFilters">
+                <button class="filter-pill active" data-cat="all" data-i18n="catAll">Hepsi</button>
+                <button class="filter-pill" data-cat="bahce" data-i18n="catBahce">Bahçe</button>
+                <button class="filter-pill" data-cat="tropik" data-i18n="catTropik">Tropik</button>
+                <button class="filter-pill" data-cat="pastane" data-i18n="catPastane">Pastane</button>
+              </div>
+            </div>
+            <div class="item-pool-grid" id="itemPoolGrid"></div>
+          </div>
+        </section>
+      </div>
+
+      <div class="modal-footer">
+        <button class="primary-btn full-width" data-close="customizeModal" data-i18n="applyAndReturn">Oyuna Dön &amp; Uygula</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: OYUN MODLARI & 2 KİŞİLİK DÜELLO
+       ========================================================= -->
+  <div class="modal-backdrop hidden" id="modeModal" role="dialog" aria-modal="true" aria-labelledby="modeTitle">
+    <div class="modal-sheet modal-compact">
+      <div class="modal-header">
+        <div>
+          <h2 id="modeTitle" data-i18n="modeTitle">Oyun Modu Seç</h2>
+          <p class="modal-sub" data-i18n="modeSub">Tek başına rekor kır ya da arkadaşınla yarış!</p>
+        </div>
+        <button class="close-btn" data-close="modeModal" data-i18n-title="close" aria-label="Kapat">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="mode-cards">
+          <button class="mode-card" data-mode="taktik">
+            <div class="mode-card-icon">✨</div>
+            <div class="mode-card-info">
+              <strong data-i18n="modeTaktikTitle">Taktik Mod (Önerilen)</strong>
+              <span data-i18n="modeTaktikDesc">Takas ve Salla haklarıyla stratejik &amp; akıcı oynanış.</span>
+            </div>
+          </button>
+
+          <button class="mode-card" data-mode="saf">
+            <div class="mode-card-icon">🛡️</div>
+            <div class="mode-card-info">
+              <strong data-i18n="modeSafTitle">Saf Suika Modu</strong>
+              <span data-i18n="modeSafDesc">Yardımcı güç yok! Sadece fizik, sabır ve saf ustalık.</span>
+            </div>
+          </button>
+
+          <div class="mode-card duel-setup-card" id="duelSetupCard">
+            <div class="mode-card-top">
+              <div class="mode-card-icon">🏆</div>
+              <div class="mode-card-info">
+                <strong data-i18n="modeDuelTitle">2 Kişilik Düello (Sırayla)</strong>
+                <span data-i18n="modeDuelDesc">Aynı ekranda sırayla oynayın, yüksek skor yapan kazansın!</span>
+              </div>
+            </div>
+            <div class="duel-inputs">
+              <input type="text" id="p1NameInput" maxlength="14" value="Oyuncu 1" placeholder="1. Oyuncu">
+              <span class="vs-tag">VS</span>
+              <input type="text" id="p2NameInput" maxlength="14" value="Oyuncu 2" placeholder="2. Oyuncu">
+            </div>
+            <button class="primary-btn full-width" id="btnStartDuel" data-i18n="startDuel">Düelloyu Başlat!</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 3: DİL SEÇİMİ (12 Global Languages)
+       ========================================================= -->
+  <div class="modal-backdrop hidden" id="languageModal" role="dialog" aria-modal="true" aria-labelledby="langTitle">
+    <div class="modal-sheet modal-compact">
+      <div class="modal-header">
+        <div>
+          <h2 id="langTitle" data-i18n="langTitle">Dil Seçimi</h2>
+          <p class="modal-sub" data-i18n="langSub">Oyunun arayüz ve meyve isimleri anında güncellenir.</p>
+        </div>
+        <button class="close-btn" data-close="languageModal" data-i18n-title="close" aria-label="Kapat">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="lang-grid" id="langGrid"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="primary-btn full-width" data-close="languageModal" data-i18n="langDone">Tamam</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 4: OYUN BİTTİ / DÜELLO ARA & FİNAL EKRANI
+       ========================================================= -->
+  <div class="modal-backdrop hidden" id="gameOverModal" role="dialog" aria-modal="true" aria-labelledby="overTitle">
+    <div class="modal-sheet modal-compact modal-center">
+      <div class="over-badge" id="overBadge">🍉</div>
+      <h2 id="overTitle">Kavanoz Doldu!</h2>
+      <p class="over-subtitle" id="overSubtitle">Harika bir turdu, bir el daha?</p>
+
+      <div class="over-score-box">
+        <span class="over-score-label" id="overScoreLabel">TOPLAM SKOR</span>
+        <span class="over-score-num" id="overScoreNum">0</span>
+        <span class="new-best-chip hidden" id="newBestChip" data-i18n="newBestChip">🏆 YENİ REKOR!</span>
+      </div>
+
+      <!-- Duel Comparison Block (hidden in solo) -->
+      <div class="duel-summary hidden" id="duelSummary">
+        <div class="duel-player-col" id="duelCol1">
+          <span class="duel-pname" id="duelP1Name">Oyuncu 1</span>
+          <strong class="duel-pscore" id="duelP1Score">0</strong>
+        </div>
+        <div class="duel-vs-divider">VS</div>
+        <div class="duel-player-col" id="duelCol2">
+          <span class="duel-pname" id="duelP2Name">Oyuncu 2</span>
+          <strong class="duel-pscore" id="duelP2Score">?</strong>
+        </div>
+      </div>
+
+      <div class="over-stats-grid" id="overStatsGrid">
+        <div class="stat-tile">
+          <canvas id="highestFruitCanvas" width="38" height="38"></canvas>
+          <span class="stat-label" data-i18n="statHighest">En Büyük</span>
+          <strong id="statHighestName">—</strong>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-big" id="statBestCombo">1x</span>
+          <span class="stat-label" data-i18n="statBestCombo">En İyi Zincir</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-big" id="statMerges">0</span>
+          <span class="stat-label" data-i18n="statMerges">Birleştirme</span>
+        </div>
+      </div>
+
+      <div class="over-actions">
+        <button class="primary-btn full-width" id="btnOverPrimary">Tekrar Oyna</button>
+        <button class="secondary-btn full-width" id="btnOverSecondary">Meyveleri Değiştir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Classic ordered scripts: zero CORS issues even when opened directly via file:// -->
+  <script defer src="js/i18n.js"></script>
+  <script defer src="js/catalog.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/physics.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
