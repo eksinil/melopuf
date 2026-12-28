@@ -64,8 +64,16 @@
     touchHint: document.getElementById('touchHint'),
     evoStrip: document.getElementById('evoStrip'),
 
+    btnMenu: document.getElementById('btnMenu'),
+    menuModal: document.getElementById('menuModal'),
+    menuCustomizeStatus: document.getElementById('menuCustomizeStatus'),
+    menuModeStatus: document.getElementById('menuModeStatus'),
+    menuLangStatus: document.getElementById('menuLangStatus'),
+    menuSoundStatus: document.getElementById('menuSoundStatus'),
+    soundSwitchPill: document.getElementById('soundSwitchPill'),
+    btnMenuRestart: document.getElementById('btnMenuRestart'),
+
     btnCustomize: document.getElementById('btnCustomize'),
-    btnOpenPickerQuick: document.getElementById('btnOpenPickerQuick'),
     btnMode: document.getElementById('btnMode'),
     btnLang: document.getElementById('btnLang'),
     langMiniTag: document.getElementById('langMiniTag'),
@@ -521,8 +529,8 @@
     const dropX = clampAimX(state.aimX, tier);
     const dropY = Math.max(P.DROP_Y, 34 + r * 0.88);
     world.spawnFruit(tier, dropX, dropY, {
-      vy: 45,
-      omega: (Math.random() - 0.5) * 0.65
+      vy: 42,
+      omega: (Math.random() - 0.5) * 0.55
     });
 
     Audio.playDrop();
@@ -619,6 +627,30 @@
     dom.btnShake.disabled = state.shakesLeft <= 0;
 
     dom.soundIcon.textContent = save.muted ? '🔇' : '🔊';
+    updateMenuStatus();
+  }
+
+  function updateMenuStatus() {
+    const packKey = 'pack_' + (save.packId || 'bahce') + '_name';
+    const faceKey = 'face_' + (save.faceStyle || 'sirin');
+    dom.menuCustomizeStatus.textContent = I18n.t(packKey) + ' • ' + I18n.t(faceKey);
+
+    if (state.duel.active) {
+      dom.menuModeStatus.textContent = I18n.t('modeDuelTitle');
+    } else if (state.mode === 'saf') {
+      dom.menuModeStatus.textContent = I18n.t('modeSafTitle');
+    } else {
+      dom.menuModeStatus.textContent = I18n.t('modeTaktikTitle');
+    }
+
+    const langMeta = I18n.getLangMeta(I18n.getLang());
+    dom.menuLangStatus.textContent = langMeta.nativeName;
+    dom.langMiniTag.textContent = langMeta.tag;
+
+    const soundLabel = save.muted ? I18n.t('soundOff') : I18n.t('soundOn');
+    dom.menuSoundStatus.textContent = soundLabel;
+    dom.soundSwitchPill.textContent = soundLabel;
+    dom.soundSwitchPill.classList.toggle('on', !save.muted);
   }
 
   function renderNextPreview() {
@@ -668,6 +700,7 @@
   }
 
   function closeAllModals() {
+    dom.menuModal.classList.add('hidden');
     dom.customizeModal.classList.add('hidden');
     dom.modeModal.classList.add('hidden');
     dom.languageModal.classList.add('hidden');
@@ -676,6 +709,7 @@
 
   function isAnyModalOpen() {
     return (
+      !dom.menuModal.classList.contains('hidden') ||
       !dom.customizeModal.classList.contains('hidden') ||
       !dom.modeModal.classList.contains('hidden') ||
       !dom.languageModal.classList.contains('hidden') ||
@@ -920,19 +954,26 @@
 
   // ---------- UI Button Bindings ----------
   function openCustomize() {
+    closeModal('menuModal');
     openModal('customizeModal');
     renderCustomizeModal();
   }
 
+  dom.btnMenu.addEventListener('click', () => {
+    updateMenuStatus();
+    openModal('menuModal');
+  });
+
   dom.btnCustomize.addEventListener('click', openCustomize);
-  dom.btnOpenPickerQuick.addEventListener('click', openCustomize);
 
   dom.btnMode.addEventListener('click', () => {
+    closeModal('menuModal');
     renderModeModal();
     openModal('modeModal');
   });
 
   dom.btnLang.addEventListener('click', () => {
+    closeModal('menuModal');
     openModal('languageModal');
     renderLanguageModal();
   });
@@ -945,7 +986,7 @@
     if (!save.muted) Audio.playSwap();
   });
 
-  dom.btnRestart.addEventListener('click', () => {
+  function triggerRestart() {
     if (state.duel.active) {
       state.duel.turn = 1;
       state.duel.p1Score = 0;
@@ -953,7 +994,10 @@
       state.duel.overtookNotified = false;
     }
     startNewRun();
-  });
+  }
+
+  dom.btnRestart.addEventListener('click', triggerRestart);
+  dom.btnMenuRestart.addEventListener('click', triggerRestart);
 
   dom.btnSwap.addEventListener('click', useSwap);
   dom.btnShake.addEventListener('click', useShake);
@@ -965,7 +1009,7 @@
     });
   });
 
-  [dom.customizeModal, dom.modeModal, dom.languageModal].forEach((backdrop) => {
+  [dom.menuModal, dom.customizeModal, dom.modeModal, dom.languageModal].forEach((backdrop) => {
     backdrop.addEventListener('click', (e) => {
       if (e.target === backdrop) backdrop.classList.add('hidden');
     });

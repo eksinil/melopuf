@@ -9,6 +9,10 @@
   // Mid-to-large tiers fill space briskly; Tier 11 diameter (244) = 61% of jar width!
   const TIER_RADII = [16, 22.5, 30, 37, 46, 57, 67, 79, 91, 106, 122];
 
+  // Realistic 3D volumetric fruit weights (~r^3 progression):
+  // Big fruits effortlessly push small fruits; tiny fruits barely budge heavy ones!
+  const TIER_WEIGHTS = [1, 2.8, 7, 15, 32, 70, 130, 230, 390, 680, 1150];
+
   // Classic triangular progression scoring (plus chain combo bonuses in app.js)
   const TIER_SCORES = [2, 6, 12, 20, 32, 46, 64, 88, 116, 152, 200];
 
@@ -552,6 +556,7 @@
 
   global.MeloCatalog = {
     TIER_RADII: TIER_RADII,
+    TIER_WEIGHTS: TIER_WEIGHTS,
     TIER_SCORES: TIER_SCORES,
     ITEMS: ITEMS,
     ALL_ITEM_IDS: ALL_ITEM_IDS,

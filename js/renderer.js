@@ -59,180 +59,10 @@
     ctx.restore();
   }
 
-  // ---------- Iconic Sculpted Cartoon Silhouettes (hugs physics radius r) ----------
+  // ---------- Clean 1:1 Circular Silhouette (exact match to physics collider) ----------
   function traceItemSilhouette(ctx, item, r) {
-    const id = item.id;
-    const acc = item.accent;
     ctx.beginPath();
-
-    if (acc === 'strawberry_seeds') {
-      // Plump rounded cartoon strawberry: wider curved shoulders, cute soft berry tip
-      ctx.moveTo(0, -r * 0.94);
-      ctx.bezierCurveTo(r * 0.78, -r * 0.98, r * 1.12, -r * 0.40, r * 0.96, r * 0.24);
-      ctx.bezierCurveTo(r * 0.80, r * 0.78, r * 0.34, r * 1.07, 0, r * 1.06);
-      ctx.bezierCurveTo(-r * 0.34, r * 1.07, -r * 0.80, r * 0.78, -r * 0.96, r * 0.24);
-      ctx.bezierCurveTo(-r * 1.12, -r * 0.40, -r * 0.78, -r * 0.98, 0, -r * 0.94);
-      ctx.closePath();
-    } else if (acc === 'apple_stem' || acc === 'stem_cherry') {
-      // Classic twin-lobed dimpled apple / cherry silhouette
-      const topDip = acc === 'apple_stem' ? 0.82 : 0.86;
-      const botDip = acc === 'apple_stem' ? 0.90 : 0.98;
-      ctx.moveTo(0, -r * topDip);
-      ctx.bezierCurveTo(r * 0.34, -r * 1.09, r * 1.08, -r * 0.86, r * 1.04, -r * 0.04);
-      ctx.bezierCurveTo(r * 1.00, r * 0.78, r * 0.46, r * 1.08, 0, r * botDip);
-      ctx.bezierCurveTo(-r * 0.46, r * 1.08, -r * 1.00, r * 0.78, -r * 1.04, -r * 0.04);
-      ctx.bezierCurveTo(-r * 1.08, -r * 0.86, -r * 0.34, -r * 1.09, 0, -r * topDip);
-      ctx.closePath();
-    } else if (acc === 'pear_stem') {
-      // Plump cute cartoon pear: narrower rounded crown flowing into chubby belly
-      ctx.moveTo(0, -r * 1.06);
-      ctx.bezierCurveTo(r * 0.46, -r * 1.06, r * 0.64, -r * 0.56, r * 0.78, -r * 0.20);
-      ctx.bezierCurveTo(r * 1.06, r * 0.22, r * 1.04, r * 0.86, r * 0.44, r * 1.00);
-      ctx.bezierCurveTo(r * 0.16, r * 1.05, -r * 0.16, r * 1.05, -r * 0.44, r * 1.00);
-      ctx.bezierCurveTo(-r * 1.04, r * 0.86, -r * 1.06, r * 0.22, -r * 0.78, -r * 0.20);
-      ctx.bezierCurveTo(-r * 0.64, -r * 0.56, -r * 0.46, -r * 1.06, 0, -r * 1.06);
-      ctx.closePath();
-    } else if (acc === 'peach_blush') {
-      // Iconic juicy heart-cleft peach silhouette
-      ctx.moveTo(0, -r * 0.86);
-      ctx.bezierCurveTo(r * 0.42, -r * 1.08, r * 1.10, -r * 0.74, r * 1.02, r * 0.06);
-      ctx.bezierCurveTo(r * 0.94, r * 0.72, r * 0.32, r * 0.96, 0, r * 1.08);
-      ctx.bezierCurveTo(-r * 0.32, r * 0.96, -r * 0.94, r * 0.72, -r * 1.02, r * 0.06);
-      ctx.bezierCurveTo(-r * 1.10, -r * 0.74, -r * 0.42, -r * 1.08, 0, -r * 0.86);
-      ctx.closePath();
-    } else if (acc === 'fig_top') {
-      // Plump teardrop fig with pinched top neck
-      ctx.moveTo(0, -r * 1.09);
-      ctx.bezierCurveTo(r * 0.26, -r * 1.06, r * 0.36, -r * 0.66, r * 0.76, -r * 0.32);
-      ctx.bezierCurveTo(r * 1.12, r * 0.08, r * 1.02, r * 0.96, 0, r * 1.02);
-      ctx.bezierCurveTo(-r * 1.02, r * 0.96, -r * 1.12, r * 0.08, -r * 0.76, -r * 0.32);
-      ctx.bezierCurveTo(-r * 0.36, -r * 0.66, -r * 0.26, -r * 1.06, 0, -r * 1.09);
-      ctx.closePath();
-    } else if (id === 'mandalina') {
-      // Plump oblate mandarin with authentic cute top-knot (Dekopon/tangerine nub)
-      ctx.moveTo(0, -r * 1.05);
-      ctx.bezierCurveTo(r * 0.20, -r * 1.04, r * 0.24, -r * 0.90, r * 0.56, -r * 0.84);
-      ctx.bezierCurveTo(r * 1.10, -r * 0.68, r * 1.12, r * 0.48, r * 0.68, r * 0.86);
-      ctx.bezierCurveTo(r * 0.30, r * 1.04, -r * 0.30, r * 1.04, -r * 0.68, r * 0.86);
-      ctx.bezierCurveTo(-r * 1.12, r * 0.48, -r * 1.10, -r * 0.68, -r * 0.56, -r * 0.84);
-      ctx.bezierCurveTo(-r * 0.24, -r * 0.90, -r * 0.20, -r * 1.04, 0, -r * 1.05);
-      ctx.closePath();
-    } else if (id === 'misket_limonu') {
-      // Cute lime/lemon silhouette with tiny citrus tips on top and bottom
-      ctx.moveTo(0, -r * 1.08);
-      ctx.bezierCurveTo(r * 0.22, -r * 0.98, r * 1.04, -r * 0.72, r * 1.02, 0);
-      ctx.bezierCurveTo(r * 1.04, r * 0.72, r * 0.22, r * 0.98, 0, r * 1.08);
-      ctx.bezierCurveTo(-r * 0.22, r * 0.98, -r * 1.04, r * 0.72, -r * 1.02, 0);
-      ctx.bezierCurveTo(-r * 1.04, -r * 0.72, -r * 0.22, -r * 0.98, 0, -r * 1.08);
-      ctx.closePath();
-    } else if (acc === 'crown_blueberry') {
-      // Slightly oblate plump blueberry
-      ctx.ellipse(0, r * 0.03, r * 1.04, r * 0.96, 0, 0, Math.PI * 2);
-    } else if (acc === 'berry_bumps') {
-      // Genuine bubbly scalloped raspberry drupelet silhouette!
-      const bumps = 12;
-      for (let i = 0; i < bumps; i++) {
-        const a0 = (i / bumps) * Math.PI * 2 - Math.PI / 2;
-        const aMid = ((i + 0.5) / bumps) * Math.PI * 2 - Math.PI / 2;
-        const a1 = ((i + 1) / bumps) * Math.PI * 2 - Math.PI / 2;
-        const rx = 1.0, ry = 1.02;
-        const x0 = Math.cos(a0) * r * 0.90 * rx;
-        const y0 = Math.sin(a0) * r * 0.90 * ry;
-        const cx = Math.cos(aMid) * r * 1.12 * rx;
-        const cy = Math.sin(aMid) * r * 1.12 * ry;
-        const x1 = Math.cos(a1) * r * 0.90 * rx;
-        const y1 = Math.sin(a1) * r * 0.90 * ry;
-        if (i === 0) ctx.moveTo(x0, y0);
-        ctx.quadraticCurveTo(cx, cy, x1, y1);
-      }
-      ctx.closePath();
-    } else if (acc === 'star_ribs') {
-      // Adorable plump 5-lobed rounded cartoon starfruit!
-      const lobes = 5;
-      for (let i = 0; i < lobes; i++) {
-        const aTip = (i / lobes) * Math.PI * 2 - Math.PI / 2;
-        const aVal = ((i + 0.5) / lobes) * Math.PI * 2 - Math.PI / 2;
-        const aPrevVal = ((i - 0.5) / lobes) * Math.PI * 2 - Math.PI / 2;
-        const vx0 = Math.cos(aPrevVal) * r * 0.80;
-        const vy0 = Math.sin(aPrevVal) * r * 0.80;
-        const tx = Math.cos(aTip) * r * 1.16;
-        const ty = Math.sin(aTip) * r * 1.16;
-        const vx1 = Math.cos(aVal) * r * 0.80;
-        const vy1 = Math.sin(aVal) * r * 0.80;
-        if (i === 0) ctx.moveTo(vx0, vy0);
-        ctx.quadraticCurveTo(tx, ty, vx1, vy1);
-      }
-      ctx.closePath();
-    } else if (acc === 'mango_blush') {
-      // Gently curved lush tropical mango silhouette
-      ctx.moveTo(-r * 0.05, -r * 1.02);
-      ctx.bezierCurveTo(r * 0.68, -r * 1.04, r * 1.12, -r * 0.34, r * 0.98, r * 0.36);
-      ctx.bezierCurveTo(r * 0.82, r * 0.94, r * 0.14, r * 1.10, -r * 0.42, r * 0.92);
-      ctx.bezierCurveTo(-r * 0.96, r * 0.72, -r * 1.06, r * 0.08, -r * 0.94, -r * 0.44);
-      ctx.bezierCurveTo(-r * 0.84, -r * 0.86, -r * 0.44, -r * 1.00, -r * 0.05, -r * 1.02);
-      ctx.closePath();
-    } else if (acc === 'pineapple_diamond') {
-      // Plump golden pineapple barrel shape (rounded slightly taller oval)
-      ctx.ellipse(0, r * 0.04, r * 0.96, r * 1.03, 0, 0, Math.PI * 2);
-    } else if (acc === 'lychee_dots') {
-      // Slightly heart-oval plump lychee berry
-      ctx.moveTo(0, -r * 0.98);
-      ctx.bezierCurveTo(r * 0.82, -r * 0.96, r * 1.08, -r * 0.25, r * 0.92, r * 0.40);
-      ctx.bezierCurveTo(r * 0.72, r * 0.94, r * 0.24, r * 1.06, 0, r * 1.06);
-      ctx.bezierCurveTo(-r * 0.24, r * 1.06, -r * 0.72, r * 0.94, -r * 0.92, r * 0.40);
-      ctx.bezierCurveTo(-r * 1.08, -r * 0.25, -r * 0.82, -r * 0.96, 0, -r * 0.98);
-      ctx.closePath();
-    } else if (acc === 'cookie_chips') {
-      // Slightly organic bumpy baked cookie edge
-      const pts = 14;
-      for (let i = 0; i < pts; i++) {
-        const a0 = (i / pts) * Math.PI * 2;
-        const aMid = ((i + 0.5) / pts) * Math.PI * 2;
-        const a1 = ((i + 1) / pts) * Math.PI * 2;
-        const wobble = (i % 2 === 0 ? 1.04 : 0.98);
-        const x0 = Math.cos(a0) * r * 0.98;
-        const y0 = Math.sin(a0) * r * 0.98;
-        const cx = Math.cos(aMid) * r * wobble * 1.02;
-        const cy = Math.sin(aMid) * r * wobble * 1.02;
-        const x1 = Math.cos(a1) * r * 0.98;
-        const y1 = Math.sin(a1) * r * 0.98;
-        if (i === 0) ctx.moveTo(x0, y0);
-        ctx.quadraticCurveTo(cx, cy, x1, y1);
-      }
-      ctx.closePath();
-    } else if (acc === 'tart_rim') {
-      // Fluted scalloped golden pastry tart crust
-      const scallops = 16;
-      for (let i = 0; i < scallops; i++) {
-        const a0 = (i / scallops) * Math.PI * 2;
-        const aMid = ((i + 0.5) / scallops) * Math.PI * 2;
-        const a1 = ((i + 1) / scallops) * Math.PI * 2;
-        const x0 = Math.cos(a0) * r * 0.96;
-        const y0 = Math.sin(a0) * r * 0.96;
-        const cx = Math.cos(aMid) * r * 1.07;
-        const cy = Math.sin(aMid) * r * 1.07;
-        const x1 = Math.cos(a1) * r * 0.96;
-        const y1 = Math.sin(a1) * r * 0.96;
-        if (i === 0) ctx.moveTo(x0, y0);
-        ctx.quadraticCurveTo(cx, cy, x1, y1);
-      }
-      ctx.closePath();
-    } else if (acc === 'icecream_sprinkles') {
-      // Classic ice cream scoop dome with ruffled scalloped cream collar at bottom!
-      ctx.arc(0, -r * 0.06, r * 0.96, Math.PI * 0.92, Math.PI * 2.08);
-      ctx.quadraticCurveTo(r * 1.08, r * 0.56, r * 0.72, r * 0.76);
-      ctx.quadraticCurveTo(r * 0.42, r * 1.06, r * 0.14, r * 0.86);
-      ctx.quadraticCurveTo(0, r * 1.08, -r * 0.16, r * 0.86);
-      ctx.quadraticCurveTo(-r * 0.46, r * 1.06, -r * 0.74, r * 0.76);
-      ctx.quadraticCurveTo(-r * 1.08, r * 0.56, -r * 0.93, r * 0.18);
-      ctx.closePath();
-    } else if (acc === 'macaron_band') {
-      // Soft pillowy macaron silhouette
-      ctx.ellipse(0, 0, r * 1.04, r * 0.95, 0, 0, Math.PI * 2);
-    } else {
-      // Classic lush plump round fruit (Watermelon, Melon, Kiwi, Coconut, Dragonfruit, Pomegranate, Passionfruit, Cake, Donut...)
-      ctx.arc(0, 0, r, 0, Math.PI * 2);
-    }
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
   }
 
   // ---------- Back Exterior Accents (drawn BEHIND the main fruit body) ----------
@@ -266,18 +96,18 @@
         ctx.restore();
       });
     } else if (acc === 'dragon_scales') {
-      // Layered curved magenta-to-lime flame fins ringing the dragonfruit!
-      const count = 9;
+      // Compact magenta-to-lime fins hugging the circular dragonfruit cleanly
+      const count = 8;
       for (let i = 0; i < count; i++) {
         const a = (i / count) * Math.PI * 2 - Math.PI / 2;
         ctx.save();
         ctx.rotate(a);
         ctx.beginPath();
-        ctx.moveTo(-r * 0.18, -r * 0.86);
-        ctx.bezierCurveTo(-r * 0.22, -r * 1.06, r * 0.04, -r * 1.18, r * 0.16, -r * 1.24);
-        ctx.bezierCurveTo(r * 0.16, -r * 1.06, r * 0.20, -r * 0.94, r * 0.14, -r * 0.86);
+        ctx.moveTo(-r * 0.16, -r * 0.88);
+        ctx.bezierCurveTo(-r * 0.18, -r * 1.02, r * 0.04, -r * 1.12, r * 0.12, -r * 1.15);
+        ctx.bezierCurveTo(r * 0.14, -r * 1.02, r * 0.17, -r * 0.94, r * 0.13, -r * 0.88);
         ctx.closePath();
-        const g = ctx.createLinearGradient(0, -r * 0.86, 0, -r * 1.24);
+        const g = ctx.createLinearGradient(0, -r * 0.88, 0, -r * 1.15);
         g.addColorStop(0, '#EC3888');
         g.addColorStop(0.55, '#F55B9E');
         g.addColorStop(0.72, '#84DB42');
@@ -318,14 +148,14 @@
       ctx.fill();
       ctx.stroke();
     } else if (acc === 'candy_swirl') {
-      // Cute pleated candy wrapper wings on left & right of Bonbon!
+      // Compact cute candy wrapper wings on left & right of Bonbon
       [-1, 1].forEach((dir) => {
         ctx.save();
         ctx.scale(dir, 1);
         ctx.beginPath();
-        ctx.moveTo(r * 0.78, 0);
-        ctx.lineTo(r * 1.28, -r * 0.42);
-        ctx.quadraticCurveTo(r * 1.36, 0, r * 1.28, r * 0.42);
+        ctx.moveTo(r * 0.84, 0);
+        ctx.lineTo(r * 1.18, -r * 0.34);
+        ctx.quadraticCurveTo(r * 1.24, 0, r * 1.18, r * 0.34);
         ctx.closePath();
         ctx.fillStyle = '#9CE0FF';
         ctx.strokeStyle = item.stroke;
@@ -954,19 +784,19 @@
     ctx.lineJoin = 'round';
 
     if (acc === 'strawberry_seeds') {
-      // Lush 5-point jagged green leafy strawberry calyx hugging the top!
+      // Lush 5-point jagged green leafy strawberry calyx hugging the round top perimeter cleanly!
       ctx.fillStyle = '#4BC447';
       ctx.strokeStyle = '#237522';
       ctx.lineWidth = Math.max(1.3, r * 0.045);
       ctx.beginPath();
       ctx.moveTo(0, -r * 1.02);
-      ctx.lineTo(r * 0.24, -r * 0.94);
-      ctx.lineTo(r * 0.62, -r * 0.88);
-      ctx.quadraticCurveTo(r * 0.40, -r * 0.62, r * 0.26, -r * 0.62);
-      ctx.lineTo(0, -r * 0.44);
-      ctx.lineTo(-r * 0.26, -r * 0.62);
-      ctx.quadraticCurveTo(-r * 0.40, -r * 0.62, -r * 0.62, -r * 0.88);
-      ctx.lineTo(-r * 0.24, -r * 0.94);
+      ctx.lineTo(r * 0.28, -r * 0.94);
+      ctx.lineTo(r * 0.60, -r * 0.78);
+      ctx.quadraticCurveTo(r * 0.36, -r * 0.62, r * 0.24, -r * 0.64);
+      ctx.lineTo(0, -r * 0.46);
+      ctx.lineTo(-r * 0.24, -r * 0.64);
+      ctx.quadraticCurveTo(-r * 0.36, -r * 0.62, -r * 0.60, -r * 0.78);
+      ctx.lineTo(-r * 0.28, -r * 0.94);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
@@ -975,48 +805,56 @@
       ctx.strokeStyle = '#2D852A';
       ctx.lineWidth = Math.max(1.8, r * 0.075);
       ctx.beginPath();
-      ctx.moveTo(0, -r * 0.92);
+      ctx.moveTo(0, -r * 0.96);
       ctx.quadraticCurveTo(r * 0.04, -r * 1.15, r * 0.14, -r * 1.14);
       ctx.stroke();
     } else if (acc === 'stem_cherry' || acc === 'apple_stem' || acc === 'pear_stem') {
-      const stemTopY = acc === 'pear_stem' ? -r * 1.02 : -r * 0.84;
+      const isDimpled = acc === 'apple_stem' || acc === 'stem_cherry';
+      if (isDimpled) {
+        // Painted cartoon dimple crease inside the top of round apple & cherry
+        ctx.strokeStyle = 'rgba(108, 14, 24, 0.36)';
+        ctx.lineWidth = Math.max(1.5, r * 0.042);
+        ctx.beginPath();
+        ctx.arc(0, -r * 0.88, r * 0.24, 0.25, Math.PI - 0.25);
+        ctx.stroke();
+      }
+      const stemTopY = isDimpled ? -r * 0.82 : -r * 0.95;
       ctx.strokeStyle = acc === 'stem_cherry' ? '#4C8F32' : '#6B4226';
       ctx.lineWidth = Math.max(2, r * 0.078);
       ctx.beginPath();
       ctx.moveTo(0, stemTopY);
-      ctx.quadraticCurveTo(r * 0.08, stemTopY - r * 0.34, r * 0.28, stemTopY - r * 0.28);
+      ctx.quadraticCurveTo(r * 0.08, -r * 1.22, r * 0.28, -r * 1.16);
       ctx.stroke();
 
       drawCartoonLeaf(
         ctx,
-        r * 0.28,
-        stemTopY - r * 0.14,
         r * 0.26,
-        r * 0.13,
+        -r * 1.02,
+        r * 0.25,
+        r * 0.125,
         -0.42,
         '#6BE05C',
         '#3BA636',
         '#226E20'
       );
     } else if (acc === 'fig_top') {
-      // Tiny green-brown fig top stem
+      // Tiny green-brown fig top stem right on the circular top
       ctx.strokeStyle = '#6B5430';
       ctx.lineWidth = Math.max(1.8, r * 0.075);
       ctx.beginPath();
-      ctx.moveTo(0, -r * 1.06);
-      ctx.quadraticCurveTo(r * 0.06, -r * 1.22, r * 0.14, -r * 1.20);
+      ctx.moveTo(0, -r * 0.96);
+      ctx.quadraticCurveTo(r * 0.06, -r * 1.16, r * 0.14, -r * 1.14);
       ctx.stroke();
     } else if (acc === 'citrus_leaf' || acc === 'peach_blush' || acc === 'mango_blush' || acc === 'lychee_dots' || acc === 'mochi_leaf') {
-      const leafY = acc === 'peach_blush' ? -r * 0.86 : -r * 0.96;
+      const leafY = -r * 0.96;
       if (acc === 'peach_blush' || item.id === 'mandalina') {
-        // Twin fresh leaves!
         drawCartoonLeaf(ctx, -r * 0.22, leafY - r * 0.04, r * 0.22, r * 0.11, 2.65, '#68DB5A', '#3BA336', '#216E1F');
       }
       drawCartoonLeaf(
         ctx,
         r * 0.24,
         leafY - r * 0.05,
-        acc === 'mango_blush' ? r * 0.32 : r * 0.25,
+        acc === 'mango_blush' ? r * 0.30 : r * 0.25,
         r * 0.12,
         -0.42,
         '#68DB5A',
@@ -1118,12 +956,10 @@
     const blinking = !!(state && state.blinking);
     const tier = item.tier !== undefined ? item.tier : 5;
 
-    // Gentle vertical offset per silhouette so faces sit naturally on pear belly, below strawberry cap, etc.
+    // Subtle face centering adjustment only when a top cap or drip covers upper edge
     let faceOffsetY = 0;
-    if (item.accent === 'pear_stem' || item.accent === 'fig_top') {
-      faceOffsetY = r * 0.18;
-    } else if (item.accent === 'strawberry_seeds' || item.accent === 'pancake_butter' || item.accent === 'cake_candle') {
-      faceOffsetY = r * 0.12;
+    if (item.accent === 'strawberry_seeds' || item.accent === 'pancake_butter' || item.accent === 'cake_candle') {
+      faceOffsetY = r * 0.09;
     } else if (item.accent === 'cupcake_cherry') {
       faceOffsetY = -r * 0.06;
     }

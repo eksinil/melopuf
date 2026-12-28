@@ -15,13 +15,13 @@
   const DROP_Y = 64;
   const CORNER_R = 22;
 
-  const GRAVITY = 1440;
-  const SUBSTEPS = 8;
-  const RESTITUTION_BODY = 0.27;
-  const RESTITUTION_WALL = 0.26;
-  const FRICTION_BODY = 0.16;
-  const FRICTION_WALL = 0.16;
-  const MAX_SPEED = 1220;
+  const GRAVITY = 1380;
+  const SUBSTEPS = 12; // Extra substeps keep heavy-on-light fruit stacks rock-solid
+  const RESTITUTION_BODY = 0.15;
+  const RESTITUTION_WALL = 0.16;
+  const FRICTION_BODY = 0.17;
+  const FRICTION_WALL = 0.17;
+  const MAX_SPEED = 1180;
   const DANGER_LIMIT = 2.4; // Snappier high-stakes grace timer
 
   let nextBodyId = 1;
@@ -50,11 +50,18 @@
 
     spawnFruit(tier, x, y, opts) {
       const radii = global.MeloCatalog.TIER_RADII;
+      const weights = global.MeloCatalog.TIER_WEIGHTS;
       const r = radii[tier];
       const clampedX = Math.max(JAR_LEFT + r, Math.min(JAR_RIGHT - r, x));
       const clampedY = Math.min(JAR_BOTTOM - r, y);
-      const mass = r * r * 0.01;
-      const inertia = 0.5 * mass * r * r;
+
+      // True 3D volumetric weight: big fruits feel heavy, small fruits feel nimble
+      const mass = (weights && weights[tier]) ? weights[tier] : (r * r * r * 0.00025);
+      // Heavy fruits also have higher rotational inertia (roll slower & weightier)
+      const inertiaFactor = 0.40 + tier * 0.014;
+      const inertia = inertiaFactor * mass * r * r;
+      // Gentle positional weight prevents giant fruits from crushing pinned tiny fruits through the floor
+      const posInvMass = 1 / Math.pow(mass, 0.72);
       const o = opts || {};
 
       const body = {
@@ -69,6 +76,7 @@
         omega: o.omega || 0,
         mass: mass,
         invMass: 1 / mass,
+        posInvMass: posInvMass,
         inertia: inertia,
         invInertia: 1 / inertia,
         age: o.age || 0,
@@ -92,12 +100,12 @@
       this.shakeAnim = 0.42;
       for (let i = 0; i < this.bodies.length; i++) {
         const b = this.bodies[i];
-        // Smaller fruits hop slightly more, huge ones nudge gently
-        const factor = Math.max(0.45, 1.15 - b.tier * 0.065);
+        // Weight-realistic jar shake: light berries hop eagerly, giant melons shift heavily
+        const weightFactor = Math.max(0.28, Math.min(1.15, 1.35 / Math.pow(b.mass, 0.22)));
         const dir = (i % 2 === 0 ? 1 : -1) * (0.65 + Math.random() * 0.55);
-        b.vx += dir * 165 * factor;
-        b.vy -= (125 + Math.random() * 85) * factor;
-        b.omega += dir * (1.4 + Math.random() * 1.4);
+        b.vx += dir * 165 * weightFactor;
+        b.vy -= (125 + Math.random() * 80) * weightFactor;
+        b.omega += dir * (1.3 + Math.random() * 1.2) * weightFactor;
       }
     }
 
@@ -149,10 +157,10 @@
         b.contacts = 0;
         b.vy += GRAVITY * dt;
 
-        // Lighter damping so curved fruits roll & tumble authentically
-        b.vx *= 0.9995;
-        b.vy *= 0.9995;
-        b.omega *= 0.9978;
+        // Smooth subtle rolling without excessive sliding or spin
+        b.vx *= 0.9994;
+        b.vy *= 0.9994;
+        b.omega *= 0.9982;
 
         // Clamp speed for stability
         const speedSq = b.vx * b.vx + b.vy * b.vy;
@@ -209,15 +217,16 @@
 
           const pen = minDist - dist;
 
-          // Positional correction (Baumgarte-style slop prevents jitter)
-          const slop = 0.14;
-          const percent = 0.78;
+          // Positional correction (uses damped weight ratio so giant fruits never crush pinned tiny fruits)
+          const slop = 0.12;
+          const percent = 0.80;
           const invMassSum = a.invMass + b.invMass;
-          const corrMag = (Math.max(pen - slop, 0) / invMassSum) * percent;
-          a.x -= nx * corrMag * a.invMass;
-          a.y -= ny * corrMag * a.invMass;
-          b.x += nx * corrMag * b.invMass;
-          b.y += ny * corrMag * b.invMass;
+          const posInvSum = a.posInvMass + b.posInvMass;
+          const corrMag = (Math.max(pen - slop, 0) / posInvSum) * percent;
+          a.x -= nx * corrMag * a.posInvMass;
+          a.y -= ny * corrMag * a.posInvMass;
+          b.x += nx * corrMag * b.posInvMass;
+          b.y += ny * corrMag * b.posInvMass;
 
           // Relative velocity at contact point (including spin!)
           const rAx = nx * a.r;
@@ -345,9 +354,9 @@
           happyTimer: 1.35
         });
 
-        // Livelier Suika merge shockwave: shifts nearby fruits and creates dramatic chain risks!
-        const waveRadius = nextR * 2.35;
-        const waveStrength = Math.min(180, 66 + nextTier * 11.5);
+        // Balanced Suika merge wave: gently shifts neighbors without flinging them around
+        const waveRadius = nextR * 2.25;
+        const waveStrength = Math.min(145, 54 + nextTier * 9.5);
         this._applyRadialNudge(spawnX, spawnY, waveRadius, waveStrength, newBody.id);
 
         if (this.callbacks.onMerge) {
@@ -371,10 +380,12 @@
         const dist = Math.sqrt(dx * dx + dy * dy);
         if (dist > 0.1 && dist < radius + b.r) {
           const falloff = 1 - dist / (radius + b.r);
-          const push = strength * falloff;
+          // Lighter fruits get pushed cleanly out of the way; massive fruits resist!
+          const weightRes = Math.max(0.20, Math.min(1.30, 1.55 / Math.pow(b.mass, 0.28)));
+          const push = strength * falloff * weightRes;
           b.vx += (dx / dist) * push;
-          // Dampen upward pop slightly so fruits bounce lively without teleporting out
-          b.vy += Math.max(-push * 0.82, (dy / dist) * push);
+          // Dampen upward pop so merges nudge nicely without launching fruits
+          b.vy += Math.max(-push * 0.70, (dy / dist) * push);
         }
       }
     }
@@ -415,11 +426,11 @@
             }
           }
           b.vy = b.vy > 48 ? -b.vy * RESTITUTION_WALL : 0;
-          // Floor rolling friction
+          // Floor rolling friction (smooth grounded roll)
           const vContact = b.vx - b.omega * b.r;
-          const jt = -vContact * 0.14;
-          b.vx += jt * 0.55;
-          b.omega -= (jt * 0.85) / Math.max(10, b.r);
+          const jt = -vContact * 0.13;
+          b.vx += jt * 0.52;
+          b.omega -= (jt * 0.88) / Math.max(10, b.r);
         }
       }
 

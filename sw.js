@@ -1,7 +1,7 @@
 /* ============================================================================
    MeloPuf — Offline Service Worker (PWA for iOS & Android)
    ============================================================================ */
-const CACHE_NAME = 'melopuf-cache-v2';
+const CACHE_NAME = 'melopuf-cache-v3';
 const CORE_ASSETS = [
   './',
   './index.html',

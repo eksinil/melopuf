@@ -43,21 +43,15 @@
       </div>
 
       <div class="hud-actions">
-        <button class="icon-btn accent-btn" id="btnCustomize" data-i18n-title="btnCustomizeTitle" title="Meyveler &amp; Suratlar" aria-label="Meyveler ve Suratlar">
-          <span class="btn-emoji">🎨</span>
-        </button>
-        <button class="icon-btn" id="btnMode" data-i18n-title="btnModeTitle" title="Oyun Modları &amp; 2 Kişilik Düello" aria-label="Oyun Modları">
-          <span class="btn-emoji">👥</span>
-        </button>
-        <button class="icon-btn lang-btn" id="btnLang" data-i18n-title="btnLangTitle" title="Dil Seçimi" aria-label="Dil Seçimi">
-          <span class="btn-emoji">🌐</span>
-          <span class="lang-mini-tag" id="langMiniTag">TR</span>
-        </button>
-        <button class="icon-btn" id="btnSound" data-i18n-title="btnSoundTitle" title="Sesi Aç/Kapat" aria-label="Ses">
-          <span class="btn-emoji" id="soundIcon">🔊</span>
-        </button>
         <button class="icon-btn" id="btnRestart" data-i18n-title="btnRestartTitle" title="Yeniden Başlat" aria-label="Yeniden Başlat">
           <span class="btn-emoji">↺</span>
+        </button>
+        <button class="icon-btn accent-btn menu-btn" id="btnMenu" data-i18n-title="btnMenuTitle" title="Menü" aria-label="Menü">
+          <svg class="hamburger-svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <line x1="4" y1="6.5" x2="20" y2="6.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="4" y1="12" x2="20" y2="12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="4" y1="17.5" x2="20" y2="17.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
         </button>
       </div>
     </header>
@@ -95,15 +89,74 @@
         <div class="pure-pill hidden" id="pureBadge">
           <span data-i18n="pureModeBadge">🛡️ Saf Suika Modu</span>
         </div>
-        <button class="tool-pill customize-pill" id="btnOpenPickerQuick">
-          <span class="tool-icon">🍓</span>
-          <span class="tool-text" data-i18n="pickFruits">Meyve Seç</span>
-        </button>
       </div>
 
       <!-- 11-Tier Live Evolution Chain -->
       <div class="evo-strip" id="evoStrip" data-i18n-title="evoTitle" title="Evrim Zinciri — Küçükten Büyüğe"></div>
     </footer>
+  </div>
+
+  <!-- =========================================================
+       MODAL 0: ANA MENÜ (Hamburger ☰)
+       ========================================================= -->
+  <div class="modal-backdrop hidden" id="menuModal" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+    <div class="modal-sheet modal-compact">
+      <div class="modal-header">
+        <div>
+          <h2 id="menuTitle" data-i18n="menuTitle">Menü</h2>
+          <p class="modal-sub" data-i18n="menuSub">Meyveler, oyun modu, dil ve ses ayarları</p>
+        </div>
+        <button class="close-btn" data-close="menuModal" data-i18n-title="close" aria-label="Kapat">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="menu-list">
+          <button class="menu-item" id="btnCustomize">
+            <span class="menu-item-icon">🎨</span>
+            <div class="menu-item-info">
+              <strong data-i18n="customizeTitle">Meyveler &amp; Suratlar</strong>
+              <span id="menuCustomizeStatus">Bahçe Meyveleri • Şirin</span>
+            </div>
+            <span class="menu-chevron">›</span>
+          </button>
+
+          <button class="menu-item" id="btnMode">
+            <span class="menu-item-icon">👥</span>
+            <div class="menu-item-info">
+              <strong data-i18n="modeTitle">Oyun Modu Seç</strong>
+              <span id="menuModeStatus">Taktik Mod</span>
+            </div>
+            <span class="menu-chevron">›</span>
+          </button>
+
+          <button class="menu-item" id="btnLang">
+            <span class="menu-item-icon">🌐</span>
+            <div class="menu-item-info">
+              <strong data-i18n="langTitle">Dil Seçimi</strong>
+              <span id="menuLangStatus">Türkçe</span>
+            </div>
+            <span class="menu-badge" id="langMiniTag">TR</span>
+          </button>
+
+          <button class="menu-item" id="btnSound">
+            <span class="menu-item-icon" id="soundIcon">🔊</span>
+            <div class="menu-item-info">
+              <strong data-i18n="menuSound">Ses Efektleri</strong>
+              <span id="menuSoundStatus">Açık</span>
+            </div>
+            <span class="menu-switch on" id="soundSwitchPill">Açık</span>
+          </button>
+
+          <button class="menu-item" id="btnMenuRestart">
+            <span class="menu-item-icon">↺</span>
+            <div class="menu-item-info">
+              <strong data-i18n="menuRestart">Yeniden Başlat</strong>
+              <span data-i18n="menuRestartSub">Mevcut turu baştan başlat</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- =========================================================

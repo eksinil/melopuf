@@ -208,9 +208,9 @@ html, body {
 
 .icon-btn {
   position: relative;
-  width: 35px;
-  height: 35px;
-  border-radius: 12px;
+  width: 39px;
+  height: 39px;
+  border-radius: 13px;
   border: 1.5px solid var(--border);
   background: var(--surface-strong);
   box-shadow: var(--shadow-btn);
@@ -219,6 +219,7 @@ html, body {
   justify-content: center;
   cursor: pointer;
   padding: 0;
+  color: var(--ink);
   transition: transform 0.12s ease, background 0.2s ease;
 }
 
@@ -229,47 +230,34 @@ html, body {
 .icon-btn.accent-btn {
   background: var(--accent-soft);
   border-color: var(--accent);
+  color: var(--accent-dark);
+}
+
+.hamburger-svg {
+  display: block;
 }
 
 .btn-emoji {
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1;
-}
-
-.lang-mini-tag {
-  position: absolute;
-  bottom: -4px;
-  right: -3px;
-  background: var(--accent);
-  color: #FFFFFF;
-  font-size: 8px;
-  font-weight: 900;
-  letter-spacing: 0.03em;
-  padding: 1px 3.5px;
-  border-radius: 6px;
-  line-height: 1.15;
-  border: 1px solid #FFFDF9;
 }
 
 @media (max-width: 385px) {
   .icon-btn {
-    width: 31px;
-    height: 31px;
-    border-radius: 10px;
-  }
-  .btn-emoji {
-    font-size: 14px;
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
   }
   .score-pill {
-    min-width: 58px;
-    padding: 4px 6px;
+    min-width: 64px;
+    padding: 4px 8px;
   }
   .best-pill {
-    min-width: 50px;
-    padding: 4px 6px;
+    min-width: 56px;
+    padding: 4px 8px;
   }
   .score-value {
-    font-size: 17px;
+    font-size: 18px;
   }
 }
 
@@ -949,6 +937,104 @@ html, body {
   color: var(--accent-dark);
 }
 
+/* ================= HAMBURGER MENU LIST ================= */
+.menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 17px;
+  border: 1.8px solid rgba(180, 128, 86, 0.22);
+  background: #FFF9F2;
+  color: var(--ink);
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.menu-item:active {
+  transform: scale(0.97);
+}
+
+.menu-item:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.menu-item-icon {
+  font-size: 22px;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.85);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.menu-item-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.menu-item-info strong {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.menu-item-info span {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu-chevron {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--ink-soft);
+  line-height: 1;
+}
+
+.menu-badge {
+  background: var(--accent);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 900;
+  padding: 4px 9px;
+  border-radius: 999px;
+  letter-spacing: 0.04em;
+}
+
+.menu-switch {
+  font-size: 11.5px;
+  font-weight: 900;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(180, 128, 86, 0.18);
+  color: var(--ink-soft);
+}
+
+.menu-switch.on {
+  background: #16A34A;
+  color: #FFFFFF;
+}
+
 /* ================= LANGUAGE PICKER GRID ================= */
 .lang-grid {
   display: grid;
@@ -1022,9 +1108,12 @@ html[dir="rtl"] .pool-tier-tag {
   left: 4px;
 }
 
-html[dir="rtl"] .lang-mini-tag {
-  right: auto;
-  left: -3px;
+html[dir="rtl"] .menu-item {
+  text-align: right;
+}
+
+html[dir="rtl"] .menu-chevron {
+  transform: scaleX(-1);
 }
 
 /* ================= GAME OVER / DUEL SUMMARY ================= */
